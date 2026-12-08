@@ -1,0 +1,13 @@
+name = "one-good-photo"
+main = "worker.mjs"
+compatibility_date = "2026-12-07"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/account-api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "one-good-photo-accounts"
+database_id = "5eb8f0e3-7964-4a9e-af3f-2f68584854d8"
