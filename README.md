@@ -1,3 +1,3 @@
 # one-good-photo
 
-Application source for Cloudflare Workers.
+Cloudflare Worker source.
