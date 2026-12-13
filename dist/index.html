@@ -734,7 +734,6 @@
     hint.textContent='Sample preview · Person '+demoPerson;
   });
   async function importFiles() {
-    const batch=++generation;
     const selected=[...file.files];
     file.value='';
     if(selected.length<2||selected.length>5) {el('importStatus').textContent='Choose 2–5 photos from the same moment.';return;}
@@ -742,6 +741,7 @@
       el('importStatus').textContent='Choose photos under 20 MB each.';
       return;
     }
+    const batch=++generation;
     el('importStatus').textContent='';
     await busy('Opening your photos…');
     const next=selected.map(value=>({url:URL.createObjectURL(value),img:new Image()}));
@@ -751,6 +751,7 @@
       if (!await window.reserveGuestUse(el('choosePhotosBtn'))) {next.forEach(p=>URL.revokeObjectURL(p.url));return;}
       if(batch!==generation) {next.forEach(p=>URL.revokeObjectURL(p.url));return;}
       await almostDone();
+      if(batch!==generation) {next.forEach(p=>URL.revokeObjectURL(p.url));return;}
       clearPhotos();photos=next;patches=[];baseIndex=0;target=null;source=-1;
       el('importStatus').textContent='';
       mode();show('editor');
@@ -794,14 +795,18 @@
   cmp.onkeydown=event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();compare(true);}};
   cmp.onkeyup=cmp.onblur=()=>compare(false);
   const modal=el('purchaseModal');
+  let savingPhoto=false;
   el('saveBtn').onclick=()=>{modal.classList.add('is-open');el('confirmPurchaseBtn').focus();};
   el('closePurchaseBtn').onclick=()=>{modal.classList.remove('is-open');el('saveBtn').focus();};
   modal.onkeydown=event=>{if(event.key==='Escape') el('closePurchaseBtn').click();};
   el('confirmPurchaseBtn').onclick=async ()=>{
+    if(savingPhoto) return;
+    savingPhoto=true;
+    el('saveBtn').disabled=true;
     el('closePurchaseBtn').click();
-    await busy('Preparing your photo…');
     let url;
     try {
+      await busy('Preparing your photo…');
       if(photos.length) {
         await almostDone();
         render(true);
@@ -818,6 +823,9 @@
       el('saveBtn').textContent='Export failed · Try again';
     } finally {
       if(url) setTimeout(()=>URL.revokeObjectURL(url),60000);
+      savingPhoto=false;
+      el('saveBtn').disabled=false;
+      el('saveBtn').focus();
       endBusy();
     }
   };
